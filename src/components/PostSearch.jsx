@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-// TODO: Exercice 3 - Importer useTheme
+import React, { useState, useCallback } from 'react';
+// TODO: Exercice 3 - Importer useTheme (non requis ici, le style suit les tokens CSS)
 
 /**
  * Composant de recherche de posts
@@ -9,51 +9,106 @@ import React, { useState } from 'react';
  * @param {Array} props.availableTags - Liste des tags disponibles
  * @param {string} props.selectedTag - Tag actuellement sélectionné
  */
-function PostSearch({ 
-  onSearch, 
-  onTagSelect, 
-  availableTags = [], 
-  selectedTag = '' 
+function PostSearch({
+  onSearch,
+  onTagSelect,
+  availableTags = [],
+  selectedTag = ''
 }) {
   const [searchInput, setSearchInput] = useState('');
-  
-  // TODO: Exercice 3 - Utiliser le hook useTheme
-  
-  // TODO: Exercice 3 - Utiliser useCallback pour optimiser le gestionnaire
-  const handleSearchChange = (e) => {
+
+  // EXERCICE 1 - Gestionnaire pour effacer la recherche
+  const handleClearSearch = useCallback(() => {
+    setSearchInput('');
+    onSearch('');
+  }, [onSearch]);
+
+  // EXERCICE 3 - useCallback pour optimiser le gestionnaire
+  const handleSearchChange = useCallback((e) => {
     const value = e.target.value;
     setSearchInput(value);
     onSearch(value);
-  };
-  
-  // TODO: Exercice 3 - Appliquer les classes CSS en fonction du thème
-  const themeClasses = '';
-  
+  }, [onSearch]);
+
   return (
-    <div className="mb-4">
-      <div className="row">
-        <div className="col-md-8 mb-3 mb-md-0">
-          <div className="input-group">
-            <span className="input-group-text">
-              <i className="bi bi-search"></i>
-            </span>
-            <input
-              type="text"
-              className="form-control"
-              placeholder="Rechercher des articles..."
-              value={searchInput}
-              onChange={handleSearchChange}
-              aria-label="Rechercher"
-            />
-            {/* TODO: Exercice 1 - Ajouter le bouton pour effacer la recherche */}
-          </div>
+    <div className="toolbar">
+      <div className="toolbar__row">
+        <div className="toolbar__field" style={{ flex: '2 1 320px' }}>
+          <i className="bi bi-search"></i>
+          <input
+            type="text"
+            className="toolbar__input"
+            placeholder="Rechercher des articles..."
+            value={searchInput}
+            onChange={handleSearchChange}
+            aria-label="Rechercher"
+          />
+          {searchInput && (
+            <button
+              className="toolbar__clear"
+              type="button"
+              onClick={handleClearSearch}
+              aria-label="Effacer la recherche"
+              title="Effacer la recherche"
+            >
+              <i className="bi bi-x-lg"></i>
+            </button>
+          )}
         </div>
-        
-        {/* TODO: Exercice 4 - Ajouter le sélecteur de tags */}
+
+        <div className="toolbar__field">
+          <i className="bi bi-tags"></i>
+          <select
+            className="toolbar__select"
+            value={selectedTag}
+            onChange={(e) => onTagSelect(e.target.value)}
+            aria-label="Filtrer par tag"
+          >
+            <option value="">Tous les tags</option>
+            {availableTags.map((tag) => (
+              <option key={tag} value={tag}>
+                {tag.charAt(0).toUpperCase() + tag.slice(1)}
+              </option>
+            ))}
+          </select>
+          {selectedTag && (
+            <button
+              className="toolbar__clear"
+              type="button"
+              onClick={() => onTagSelect('')}
+              aria-label="Réinitialiser le filtre"
+              title="Réinitialiser le filtre"
+            >
+              <i className="bi bi-x-lg"></i>
+            </button>
+          )}
+        </div>
       </div>
+
+      {(searchInput || selectedTag) && (
+        <div className="active-filters">
+          <span>Filtres actifs</span>
+          {searchInput && (
+            <span className="chip">
+              Recherche : "{searchInput}"
+              <button onClick={handleClearSearch} aria-label="Retirer la recherche">
+                <i className="bi bi-x"></i>
+              </button>
+            </span>
+          )}
+          {selectedTag && (
+            <span className="chip">
+              #{selectedTag}
+              <button onClick={() => onTagSelect('')} aria-label="Retirer le filtre tag">
+                <i className="bi bi-x"></i>
+              </button>
+            </span>
+          )}
+        </div>
+      )}
     </div>
   );
 }
 
-// TODO: Exercice 3 - Utiliser React.memo pour optimiser les rendus
-export default PostSearch;
+// EXERCICE 3 - React.memo pour optimiser les rendus
+export default React.memo(PostSearch);

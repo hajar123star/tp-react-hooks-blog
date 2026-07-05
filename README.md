@@ -56,6 +56,36 @@ _Votre réponse pour l'exercice 1 :_
 ```
 Expliquez votre solution ici
 [Ajoutez vos captures d'écran]
+Le hook personnalisé `usePosts` gère la récupération des articles depuis l'API 
+`dummyjson.com/posts`, ainsi que la pagination et le filtrage par recherche ou par tag.
+
+**Fonctionnement :**
+- Le hook expose un objet contenant `posts`, `loading`, `error`, `page`, `total`, 
+  `hasMore` et la fonction `loadMore`.
+- La fonction `fetchPosts` construit dynamiquement l'URL de l'API selon qu'un terme 
+  de recherche (`searchTerm`) ou un tag (`tag`) est fourni.
+- Un premier `useEffect` réinitialise et recharge les posts dès que `searchTerm`, 
+  `tag` ou `limit` changent.
+- Un second `useEffect` charge la page suivante lorsque `page` est incrémenté via 
+  `loadMore`, tout en évitant un double appel au montage grâce à `isFirstRender`.
+- Le composant `App` utilise le hook via :
+```javascript
+  const { posts, loading, error, hasMore, loadMore } = usePosts({ searchTerm });
+```
+  puis transmet ces valeurs en props au composant `PostList`, chargé de l'affichage.
+- `PostList` affiche chaque post sous forme de carte (titre, auteur, extrait, 
+  réactions, tags), gère l'état vide (aucun résultat), l'indicateur de chargement, 
+  et le bouton "Charger plus" en mode pagination classique (`infiniteScroll={false}`).
+
+**Difficulté rencontrée :**
+Le hook `usePosts` n'était initialement pas appelé dans `App.js`, et `<PostList />` 
+était rendu sans props, ce qui empêchait tout affichage des données malgré une API 
+fonctionnelle. La correction a consisté à instancier le hook et à transmettre 
+correctement `posts`, `loading`, `hasMore` et `onLoadMore` au composant.
+
+![Modale ouverte](docs/screenshots/allposts.png)
+![Modale ouverte](docs/screenshots/search_blog.png)
+
 ```
 
 ### Exercice 2 : Hooks Personnalisés
@@ -70,6 +100,17 @@ _Votre réponse pour l'exercice 2 :_
 ```
 Expliquez votre solution ici
 [Ajoutez vos captures d'écran]
+`useDebounce` retarde la recherche de 500ms après que l'utilisateur arrête de taper, 
+pour éviter un appel API à chaque lettre.
+
+`useLocalStorage` sauvegarde le choix du mode de défilement (infini ou pagination) 
+dans le navigateur, pour qu'il soit conservé même après rechargement de la page.
+
+Les gestionnaires d'événements dans `App.js` utilisent `useCallback` pour éviter 
+des re-rendus inutiles.
+
+![Modale ouverte](docs/screenshots/usedebounce_search.png)
+
 ```
 
 ### Exercice 3 : Optimisation et Context
@@ -84,6 +125,21 @@ _Votre réponse pour l'exercice 3 :_
 ```
 Expliquez votre solution ici
 [Ajoutez vos captures d'écran]
+
+`ThemeContext` et `ThemeProvider` gèrent le thème clair/sombre globalement, avec 
+persistance via `useLocalStorage`. Le hook `useTheme` permet à n'importe quel 
+composant d'y accéder facilement.
+
+`buildApiUrl` est mémorisée avec `useCallback` pour éviter de la recréer à chaque 
+rendu.
+
+`useMemo` calcule les tags uniques à partir des posts chargés, sans refaire le 
+calcul à chaque rendu.
+
+`PostList` est optimisé avec `React.memo` pour éviter les re-renders inutiles. 
+
+![Modale ouverte](docs/screenshots/mode_clair.png)
+![Modale ouverte](docs/screenshots/mode_sombre.png)
 ```
 
 ### Exercice 4 : Fonctionnalités avancées
@@ -98,6 +154,13 @@ _Votre réponse pour l'exercice 4 :_
 ```
 Expliquez votre solution ici
 [Ajoutez vos captures d'écran]
+- useIntersectionObserver détecte la visibilité d'un élément sentinelle pour déclencher le chargement automatique en mode défilement infini.
+- PostDetails affiche le contenu complet d'un post avec ses réactions, tags cliquables et adaptation au thème sombre.
+- fetchPostById charge un post individuel via l'API DummyJSON avec gestion des états loading et error.
+Le modal PostDetails dans App s'affiche au clic sur un post et se ferme au clic sur un tag (avec filtre) ou sur le bouton retour.
+
+![Modale ouverte](docs/screenshots/detail_post.png)
+![Modale ouverte](docs/screenshots/search_tag.png)
 ```
 
 ## Structure détaillée du projet

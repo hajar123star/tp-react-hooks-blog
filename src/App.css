@@ -1,57 +1,586 @@
-/* Styles pour l'application de blog */
+/* ===================================================================
+   BLOG — Design éditorial "Dispatch"
+   Un digest d'articles courts, indexés par couleur de tag comme des
+   fiches de bibliothèque. Signature : la "tranche" colorée de chaque
+   carte, dérivée de son tag principal.
+   =================================================================== */
 
-/* Transitions douces pour les changements de thème */
-body, 
-.card, 
-.btn, 
-.form-control, 
-.badge {
-  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+:root {
+  /* Palette — clair */
+  --paper: #F0F1EA;
+  --paper-raised: #FFFFFF;
+  --ink: #1C1E1B;
+  --ink-soft: #63675F;
+  --ink-faint: #8B8F86;
+  --line: #DBDCD2;
+  --line-strong: #C6C8BC;
+  --accent: #2D3E8C;
+  --accent-soft: #E8EAF5;
+  --danger: #A23E48;
+  --danger-soft: #F5E6E7;
+
+  /* Typographie */
+  --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'Courier New', monospace;
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
 }
 
-/* Hauteur minimale pour assurer une mise en page cohérente */
-.container {
+.theme-dark {
+  --paper: #14171A;
+  --paper-raised: #1D2124;
+  --ink: #ECEBE5;
+  --ink-soft: #9BA0A6;
+  --ink-faint: #6C7278;
+  --line: #2B3034;
+  --line-strong: #383E43;
+  --accent: #8DA0F0;
+  --accent-soft: #232A45;
+  --danger: #E0959D;
+  --danger-soft: #3A2226;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* ---------- Conteneur global ---------- */
+
+.blog-app {
   min-height: 100vh;
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 2.5rem 1.5rem 4rem;
+  background-color: transparent;
+  color: var(--ink);
+  font-family: var(--font-body);
+  transition: color 0.3s ease;
 }
 
-/* Styles pour les cartes de posts */
-.card {
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+/* ---------- Masthead ---------- */
+
+.masthead {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1.5rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 3px solid var(--ink);
+  margin-bottom: 0.5rem;
 }
 
-.card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
-}
-
-/* Styles pour les badges de tags */
-.badge {
-  font-size: 0.75rem;
-  padding: 0.35em 0.65em;
-  transition: background-color 0.2s ease;
-}
-
-.badge:hover {
-  opacity: 0.9;
-  cursor: pointer;
-}
-
-/* Curseur personnalisé pour les éléments cliquables */
-.post-list .card,
-.badge[onClick] {
-  cursor: pointer;
-}
-
-/* Styles pour les vignettes de posts */
-.card-title {
+.masthead__kicker {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
   font-weight: 600;
-  margin-bottom: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin: 0 0 0.35rem;
 }
 
-.card-text {
+.masthead__title {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(2.75rem, 6vw, 4rem);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  margin: 0;
+  color: var(--ink);
+}
+
+.masthead__date {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--ink-faint);
+  text-align: right;
+  text-transform: capitalize;
+  margin-bottom: 0.4rem;
+}
+
+.masthead__rule {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.5rem 0 1.75rem;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 2rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+/* ---------- Theme toggle (pill switch) ---------- */
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--paper-raised);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  padding: 0.45rem 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink);
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.15s ease;
+}
+
+.theme-toggle:hover {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
+.theme-toggle__icon {
+  font-size: 0.95rem;
+  line-height: 1;
+}
+
+/* ---------- Toolbar (recherche + tags + scroll) ---------- */
+
+.toolbar {
+  background: var(--paper-raised);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 1.1rem 1.25rem;
+  margin-bottom: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.toolbar__row {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.toolbar__field {
+  flex: 1 1 260px;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 0.55rem 0.85rem;
+  transition: border-color 0.2s ease;
+}
+
+.toolbar__field:focus-within {
+  border-color: var(--accent);
+}
+
+.toolbar__field i {
+  color: var(--ink-faint);
+  font-size: 0.95rem;
+}
+
+.toolbar__input,
+.toolbar__select {
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 0.92rem;
+  width: 100%;
+  outline: none;
+}
+
+.toolbar__select {
+  cursor: pointer;
+}
+
+.toolbar__clear {
+  border: none;
+  background: transparent;
+  color: var(--ink-faint);
+  cursor: pointer;
+  font-size: 0.85rem;
+  padding: 0.1rem 0.3rem;
+  line-height: 1;
+}
+
+.toolbar__clear:hover {
+  color: var(--danger);
+}
+
+.toolbar__scroll-mode {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-soft);
+}
+
+.toolbar__switch {
+  position: relative;
+  width: 38px;
+  height: 20px;
+  appearance: none;
+  background: var(--line-strong);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+  outline: none;
+}
+
+.toolbar__switch:checked {
+  background: var(--accent);
+}
+
+.toolbar__switch::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--paper-raised);
+  transition: transform 0.2s ease;
+}
+
+.toolbar__switch:checked::before {
+  transform: translateX(18px);
+}
+
+/* ---------- Filtres actifs ---------- */
+
+.active-filters {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-faint);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-radius: 999px;
+  padding: 0.25rem 0.7rem;
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.chip button {
+  border: none;
+  background: transparent;
   color: inherit;
-  opacity: 0.8;
+  cursor: pointer;
+  font-size: 0.85rem;
+  line-height: 1;
+  opacity: 0.7;
+  padding: 0;
 }
 
-/* TODO: Exercice 3 - Ajouter des styles spécifiques au mode sombre */
+.chip button:hover {
+  opacity: 1;
+}
+
+/* ---------- Alerte erreur ---------- */
+
+.alert-danger {
+  background: var(--danger-soft) !important;
+  color: var(--danger) !important;
+  border: 1px solid var(--danger) !important;
+  border-radius: var(--radius-sm) !important;
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  padding: 0.85rem 1.1rem !important;
+}
+
+/* ---------- Grille de posts ---------- */
+
+.post-list__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.post-list--empty {
+  padding: 4rem 1rem;
+  text-align: center;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-md);
+}
+
+.post-list__empty-message {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  color: var(--ink-soft);
+  margin: 0;
+}
+
+/* ---------- Carte article ---------- */
+
+.post-card {
+  position: relative;
+  background: var(--paper-raised);
+  border: 1px solid var(--line);
+  border-left: 5px solid var(--spine-color, var(--accent));
+  border-radius: var(--radius-sm);
+  padding: 1.35rem 1.4rem 1.2rem;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.post-card:hover,
+.post-card:focus-visible {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.08);
+}
+
+.theme-dark .post-card:hover,
+.theme-dark .post-card:focus-visible {
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+}
+
+.post-card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Article vedette : le premier de la liste, plus large et plus grand */
+.post-card--featured {
+  grid-column: span 2;
+  padding: 1.75rem 2rem 1.6rem;
+}
+
+.post-card--featured .post-card__title {
+  font-size: 1.7rem;
+}
+
+.post-card--featured .post-card__body {
+  font-size: 1rem;
+  -webkit-line-clamp: 3;
+}
+
+@media (max-width: 680px) {
+  .post-card--featured {
+    grid-column: span 1;
+  }
+}
+
+.post-card__kicker {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--spine-color, var(--accent));
+  margin: 0;
+}
+
+.post-card__header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.post-card__title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.25rem;
+  line-height: 1.25;
+  margin: 0;
+  color: var(--ink);
+}
+
+.post-card__meta {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--ink-faint);
+}
+
+.post-card__meta > span::after {
+  content: '·';
+  margin-left: 0.65rem;
+  color: var(--line-strong);
+}
+
+.post-card__meta > span:last-child::after {
+  content: '';
+  margin: 0;
+}
+
+.post-card__body {
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--ink-soft);
+  margin: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  flex: 1;
+}
+
+.post-card__footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--line);
+}
+
+.post-card__reactions {
+  display: flex;
+  gap: 0.9rem;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+}
+
+.post-card__tags {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.post-card__tag {
+  display: inline-block;
+  padding: 0.18rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 500;
+  cursor: pointer;
+  background: var(--tag-bg, var(--accent-soft));
+  color: var(--tag-color, var(--accent));
+  transition: opacity 0.15s ease;
+}
+
+.post-card__tag:hover {
+  opacity: 0.75;
+}
+
+/* ---------- Chargement ---------- */
+
+.spinner-border {
+  width: 1.75rem;
+  height: 1.75rem;
+  border-width: 2.5px;
+  color: var(--accent) !important;
+}
+
+/* ---------- Bouton "Charger plus" ---------- */
+
+.post-list__load-more {
+  display: flex;
+  justify-content: center;
+  margin-top: 0.75rem;
+}
+
+.post-list__load-more-button {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: var(--paper-raised);
+  color: var(--ink);
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  padding: 0.65rem 1.6rem;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.post-list__load-more-button:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.theme-dark .post-list__load-more-button:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* ---------- Pied de page ---------- */
+
+.site-footer {
+  margin-top: 3.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+/* ---------- Détails d'un post (Exercice 4) ---------- */
+
+.post-details {
+  background: var(--paper-raised);
+  border: 1px solid var(--line);
+  border-left: 5px solid var(--accent);
+  border-radius: var(--radius-sm);
+  padding: 1.5rem 1.75rem;
+  margin-bottom: 2rem;
+}
+
+.post-details .card-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 640px) {
+  .masthead {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  .masthead__date {
+    text-align: left;
+  }
+
+  .toolbar__row {
+    flex-direction: column;
+  }
+}
+
+/* ---------- Accessibilité : réduction de mouvement ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .post-card,
+  .theme-toggle,
+  .post-list__load-more-button {
+    transition: none;
+  }
+}
